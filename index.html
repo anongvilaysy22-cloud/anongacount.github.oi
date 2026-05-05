@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ສ້າງຂຶ້ນໂດຍ Anong VLS — ລະບົບບັນຊີ</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #0e1117;
+  --surface: #161b27;
+  --surface2: #1e2535;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf2;
+  --text2: #8b92a8;
+  --text3: #5a6070;
+  --inc: #34d399;
+  --inc-bg: rgba(52,211,153,0.12);
+  --inc-border: rgba(52,211,153,0.3);
+  --exp: #f87171;
+  --exp-bg: rgba(248,113,113,0.12);
+  --exp-border: rgba(248,113,113,0.3);
+  --accent: #6c8ef5;
+  --accent2: #a78bfa;
+  --gold: #f5c842;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* Background mesh */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 20%, rgba(108,142,245,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 90% 80%, rgba(167,139,250,0.06) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ========= HEADER ========= */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 26px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-left { display: flex; align-items: center; gap: 14px; }
+
+.header-icon {
+  width: 46px; height: 46px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 16px rgba(108,142,245,0.4);
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.header-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.header-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+.lang-switcher {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+
+.lang-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.lang-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(108,142,245,0.4);
+}
+
+/* ========= STATS ========= */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+.stat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.stat-inc::before { background: linear-gradient(90deg, var(--inc), transparent); }
+.stat-exp::before { background: linear-gradient(90deg, var(--exp), transparent); }
+.stat-bal::before { background: linear-gradient(90deg, var(--accent), transparent); }
+.stat-cnt::before { background: linear-gradient(90deg, var(--gold), transparent); }
+
+.stat-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+.stat label { font-size: 11px; color: var(--text2); display: block; margin-bottom: 4px; letter-spacing: 0.3px; }
+.stat .value { font-size: 20px; font-weight: 600; line-height: 1; }
+.stat .sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.inc-val { color: var(--inc); }
+.exp-val { color: var(--exp); }
+.bal-pos { color: var(--accent); }
+.bal-neg { color: var(--exp); }
+.cnt-val { color: var(--gold); }
+
+/* ========= CARD ========= */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 0 8px rgba(108,142,245,0.6);
+}
+
+/* ========= FORM ========= */
+.form-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 12px; }
+.form-grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-bottom: 12px; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 11px; color: var(--text2); font-weight: 500; letter-spacing: 0.3px; }
+
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 10px 13px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+}
+
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108,142,245,0.15);
+}
+
+.field select { cursor: pointer; }
+.field textarea { height: 70px; resize: vertical; }
+
+/* Chrome date/time color fix */
+.field input[type="date"], .field input[type="month"] {
+  color-scheme: dark;
+}
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
+.btn {
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover { background: var(--surface); border-color: var(--border2); }
+
+.btn-income {
+  background: var(--inc-bg);
+  color: var(--inc);
+  border-color: var(--inc-border);
+}
+.btn-income:hover { background: rgba(52,211,153,0.2); }
+
+.btn-expense {
+  background: var(--exp-bg);
+  color: var(--exp);
+  border-color: var(--exp-border);
+}
+.btn-expense:hover { background: rgba(248,113,113,0.2); }
+
+.btn-export {
+  background: rgba(108,142,245,0.12);
+  color: var(--accent);
+  border-color: rgba(108,142,245,0.3);
+}
+.btn-export:hover { background: rgba(108,142,245,0.2); }
+
+.btn-print {
+  background: rgba(245,200,66,0.1);
+  color: var(--gold);
+  border-color: rgba(245,200,66,0.3);
+}
+.btn-print:hover { background: rgba(245,200,66,0.18); }
+
+/* ========= TABLE SECTION ========= */
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.filter-row select, .filter-row input {
+  font-size: 12px;
+  padding: 8px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  color-scheme: dark;
+}
+
+.filter-row input[type="text"] { width: 130px; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+
+thead tr { border-bottom: 1px solid var(--border2); }
+th {
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--text2);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+.bill-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-inc { background: var(--inc-bg); color: var(--inc); border: 1px solid var(--inc-border); }
+.badge-exp { background: var(--exp-bg); color: var(--exp); border: 1px solid var(--exp-border); }
+
+.amount-inc { color: var(--inc); font-weight: 600; }
+.amount-exp { color: var(--exp); font-weight: 600; }
+
+.empty {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; display: block; opacity: 0.5; }
+
+.btn-del {
+  padding: 4px 10px;
+  font-size: 11px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text3);
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+.btn-del:hover { background: var(--exp-bg); color: var(--exp); border-color: var(--exp-border); }
+
+.totals-row td {
+  background: var(--surface2) !important;
+  font-weight: 600;
+  border-top: 1px solid var(--border2);
+  font-size: 12px;
+}
+
+/* ========= SUMMARY PRINTABLE ========= */
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+
+.summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 14px; }
+
+.summary-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: center;
+}
+
+.summary-item .s-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+.summary-item .s-value { font-size: 22px; font-weight: 700; }
+
+/* ========= PRINT STYLES ========= */
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  body::before { display: none; }
+  .no-print { display: none !important; }
+  .card, .summary-card {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    color: #000 !important;
+  }
+  th { color: #333 !important; background: #f5f5f5 !important; }
+  td { color: #000 !important; border-color: #eee !important; }
+  .badge-inc { background: #e8f8f1 !important; color: #0a7c5c !important; }
+  .badge-exp { background: #fdecea !important; color: #c0392b !important; }
+  .amount-inc { color: #0a7c5c !important; }
+  .amount-exp { color: #c0392b !important; }
+  .inc-val { color: #0a7c5c !important; }
+  .exp-val { color: #c0392b !important; }
+  .bal-pos { color: #1a5fa8 !important; }
+  .page-header, .btn-row, .filter-row, .no-print { display: none !important; }
+  .stats { display: grid !important; grid-template-columns: repeat(4,1fr) !important; }
+  .stat { background: #f9f9f9 !important; border: 1px solid #ddd !important; color: #000 !important; }
+  .stat label { color: #555 !important; }
+  .summary-item { background: #f9f9f9 !important; border: 1px solid #ddd !important; }
+  .summary-item .s-label { color: #555 !important; }
+  .card-title { color: #000 !important; }
+  .text2-print { color: #555 !important; }
+}
+
+/* ========= RESPONSIVE ========= */
+@media (max-width: 700px) {
+  .stats { grid-template-columns: repeat(2,1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .summary-grid { grid-template-columns: 1fr; }
+  .page-header { flex-direction: column; align-items: flex-start; }
+  .stat .value { font-size: 16px; }
+  th, td { padding: 9px 8px; }
+}
+
+/* ======= TOAST ======= */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--surface2);
+  border: 1px solid var(--inc-border);
+  color: var(--inc);
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 999;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.3s ease, fadeOut 0.4s 2s forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="header-icon">📊</div>
+      <div>
+        <div class="brand-name">ສ້າງຂຶ້ນໂດຍ Anong VLS</div>
+        <div class="header-title" id="h-title">ລະບົບບັນຊີລາຍຮັບ - ລາຍຈ່າຍ</div>
+        <div class="header-sub" id="h-sub">ຈັດການລາຍຮັບ, ລາຍຈ່າຍ ແລະ ບິນຊຳລະ</div>
+      </div>
+    </div>
+    <div class="lang-switcher no-print">
+      <button class="lang-btn active" onclick="setLang('lo')">ລາວ</button>
+      <button class="lang-btn" onclick="setLang('zh')">中文</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat stat-inc">
+      <span class="stat-icon">💰</span>
+      <label id="s-income-lbl">ລາຍຮັບທັງໝົດ</label>
+      <div class="value inc-val" id="total-income">0 ₭</div>
+    </div>
+    <div class="stat stat-exp">
+      <span class="stat-icon">💸</span>
+      <label id="s-expense-lbl">ລາຍຈ່າຍທັງໝົດ</label>
+      <div class="value exp-val" id="total-expense">0 ₭</div>
+    </div>
+    <div class="stat stat-bal">
+      <span class="stat-icon">⚖️</span>
+      <label id="s-balance-lbl">ຍອດຄົງເຫຼືອ</label>
+      <div class="value bal-pos" id="balance">0 ₭</div>
+    </div>
+    <div class="stat stat-cnt">
+      <span class="stat-icon">🗂️</span>
+      <label id="s-count-lbl">ຈຳນວນລາຍການ</label>
+      <div class="value cnt-val" id="total-count">0</div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="card no-print">
+    <div class="card-title"><span class="dot"></span><span id="form-title">ເພີ່ມລາຍການໃໝ່</span></div>
+    <div class="form-grid">
+      <div class="field"><label id="lbl-date">ວັນທີ</label><input type="date" id="f-date"></div>
+      <div class="field">
+        <label id="lbl-type">ປະເພດ</label>
+        <select id="f-type">
+          <option value="income" id="opt-income">ລາຍຮັບ</option>
+          <option value="expense" id="opt-expense">ລາຍຈ່າຍ</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="lbl-cat">ໝວດໝູ່</label>
+        <select id="f-cat"></select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label id="lbl-name">ຊື່ລາຍການ *</label><input type="text" id="f-name" placeholder="..."></div>
+      <div class="field"><label id="lbl-amount">ຈຳນວນເງິນ (ກີບ) *</label><input type="number" id="f-amount" placeholder="0" min="0"></div>
+      <div class="field"><label id="lbl-party">ຜູ້ສົ່ງ / ຜູ້ຮັບ</label><input type="text" id="f-party" placeholder="..."></div>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label id="lbl-desc">ລາຍລະອຽດ</label>
+      <textarea id="f-desc" placeholder="..."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-income" id="btn-add-income" onclick="addEntry('income')">+ <span id="btn-inc-txt">ເພີ່ມລາຍຮັບ</span></button>
+      <button class="btn btn-expense" id="btn-add-expense" onclick="addEntry('expense')">+ <span id="btn-exp-txt">ເພີ່ມລາຍຈ່າຍ</span></button>
+      <button class="btn" onclick="clearForm()"><span id="btn-clear-txt">ລ້າງຟອມ</span></button>
+    </div>
+  </div>
+
+  <!-- Summary printable -->
+  <div class="summary-card">
+    <div class="card-title" style="margin-bottom:4px"><span class="dot"></span><span id="summary-title">ສະຫຼຸບລາຍການ</span></div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:14px" id="summary-date-range"></div>
+    <div class="summary-grid">
+      <div class="summary-item">
+        <div class="s-label" id="sum-inc-lbl">ລາຍຮັບ</div>
+        <div class="s-value inc-val" id="sum-income">0 ₭</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label" id="sum-exp-lbl">ລາຍຈ່າຍ</div>
+        <div class="s-value exp-val" id="sum-expense">0 ₭</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label" id="sum-bal-lbl">ຍອດຄົງເຫຼືອ</div>
+        <div class="s-value bal-pos" id="sum-balance">0 ₭</div>
+      </div>
+    </div>
+    <div class="btn-row no-print" style="margin-top:14px">
+      <button class="btn btn-print" onclick="window.print()">🖨 <span id="btn-print-txt">ພິມສະຫຼຸບ</span></button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="table-header no-print">
+      <div class="card-title" style="margin:0"><span class="dot"></span><span id="tbl-title">ລາຍການທັງໝົດ</span></div>
+      <div class="filter-row">
+        <select id="filter-type" onchange="renderTable()">
+          <option value="all" id="flt-all">ທຸກປະເພດ</option>
+          <option value="income" id="flt-inc">ລາຍຮັບ</option>
+          <option value="expense" id="flt-exp">ລາຍຈ່າຍ</option>
+        </select>
+        <input type="month" id="filter-month" onchange="renderTable()">
+        <input type="text" id="filter-search" placeholder="ຄົ້ນຫາ..." oninput="renderTable()">
+        <button class="btn btn-export" onclick="exportExcel()">⬇ <span id="btn-export-txt">Excel</span></button>
+        <button class="btn btn-print" onclick="window.print()">🖨</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div id="table-wrap"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// TRANSLATIONS
+// ============================================================
+const T = {
+  lo: {
+    htitle: 'ລະບົບບັນຊີລາຍຮັບ - ລາຍຈ່າຍ',
+    hsub: 'ຈັດການລາຍຮັບ, ລາຍຈ່າຍ ແລະ ບິນຊຳລະ | ສົ່ງອອກ Excel ໄດ້',
+    sIncome: 'ລາຍຮັບທັງໝົດ', sExpense: 'ລາຍຈ່າຍທັງໝົດ', sBalance: 'ຍອດຄົງເຫຼືອ', sCount: 'ຈຳນວນລາຍການ',
+    formTitle: 'ເພີ່ມລາຍການໃໝ່',
+    lblDate: 'ວັນທີ', lblType: 'ປະເພດ', lblCat: 'ໝວດໝູ່', lblName: 'ຊື່ລາຍການ *', lblAmount: 'ຈຳນວນເງິນ (ກີບ) *', lblParty: 'ຜູ້ສົ່ງ / ຜູ້ຮັບ', lblDesc: 'ລາຍລະອຽດ',
+    optIncome: 'ລາຍຮັບ', optExpense: 'ລາຍຈ່າຍ',
+    btnAddInc: 'ເພີ່ມລາຍຮັບ', btnAddExp: 'ເພີ່ມລາຍຈ່າຍ', btnClear: 'ລ້າງຟອມ',
+    summaryTitle: 'ສະຫຼຸບລາຍການ', sumInc: 'ລາຍຮັບ', sumExp: 'ລາຍຈ່າຍ', sumBal: 'ຍອດຄົງເຫຼືອ',
+    btnPrint: 'ພິມສະຫຼຸບ',
+    tblTitle: 'ລາຍການທັງໝົດ', fltAll: 'ທຸກປະເພດ', fltInc: 'ລາຍຮັບ', fltExp: 'ລາຍຈ່າຍ',
+    btnExport: 'ສົ່ງອອກ Excel',
+    thNo: '#', thBill: 'ລຳດັບບິນ', thDate: 'ວັນທີ', thType: 'ປະເພດ', thCat: 'ໝວດໝູ່', thName: 'ລາຍການ', thParty: 'ຜູ້ສົ່ງ/ຮັບ', thDesc: 'ລາຍລະອຽດ', thAmount: 'ຈຳນວນ (₭)', thAct: '',
+    badgeInc: 'ລາຍຮັບ', badgeExp: 'ລາຍຈ່າຍ',
+    totalRow: 'ຍອດລວມທີ່ກັ່ນຕອງ',
+    empty: 'ຍັງບໍ່ມີລາຍການ — ກະລຸນາເພີ່ມລາຍການໃໝ່',
+    emptyFilter: 'ບໍ່ມີລາຍການໃນຊ່ວງທີ່ເລືອກ',
+    confirmDel: 'ທ່ານຕ້ອງການລຶບລາຍການນີ້ແທ້ບໍ?',
+    alertForm: 'ກະລຸນາປ້ອນ: ວັນທີ, ຊື່ລາຍການ ແລະ ຈຳນວນເງິນ',
+    alertEmpty: 'ບໍ່ມີຂໍ້ມູນສຳລັບສົ່ງອອກ',
+    toastAdded: '✅ ເພີ່ມລາຍການສຳເລັດ',
+    btnDel: 'ລຶບ',
+    cats: ['ສິນຄ້າ','ບໍລິການ','ເງິນເດືອນ','ຄ່າໄຟ','ຄ່ານ້ຳ','ຄ່າເຊົ່າ','ວັດຖຸດິບ','ອຸປະກອນ','ການຂົນສົ່ງ','ການຕະຫຼາດ','ອື່ນໆ'],
+    summaryPeriod: 'ສຳລັບເດືອນ:',
+  },
+  zh: {
+    htitle: '收支账目管理系统',
+    hsub: '管理收入、支出及账单 | 支持导出 Excel',
+    sIncome: '总收入', sExpense: '总支出', sBalance: '余额', sCount: '记录数量',
+    formTitle: '添加新记录',
+    lblDate: '日期', lblType: '类型', lblCat: '类别', lblName: '项目名称 *', lblAmount: '金额 (基普) *', lblParty: '收/付款方', lblDesc: '备注',
+    optIncome: '收入', optExpense: '支出',
+    btnAddInc: '添加收入', btnAddExp: '添加支出', btnClear: '清空表单',
+    summaryTitle: '账目摘要', sumInc: '收入', sumExp: '支出', sumBal: '余额',
+    btnPrint: '打印摘要',
+    tblTitle: '所有记录', fltAll: '全部类型', fltInc: '收入', fltExp: '支出',
+    btnExport: '导出 Excel',
+    thNo: '序号', thBill: '单据编号', thDate: '日期', thType: '类型', thCat: '类别', thName: '项目', thParty: '收/付款方', thDesc: '备注', thAmount: '金额 (₭)', thAct: '',
+    badgeInc: '收入', badgeExp: '支出',
+    totalRow: '筛选合计',
+    empty: '暂无记录 — 请添加新记录',
+    emptyFilter: '所选时段内无记录',
+    confirmDel: '确定要删除这条记录吗？',
+    alertForm: '请填写：日期、项目名称和金额',
+    alertEmpty: '没有可导出的数据',
+    toastAdded: '✅ 记录添加成功',
+    btnDel: '删除',
+    cats: ['商品','服务','工资','电费','水费','租金','原材料','设备','运输','市场营销','其他'],
+    summaryPeriod: '月份：',
+  },
+  en: {
+    htitle: 'Income & Expense Ledger',
+    hsub: 'Track income, expenses & invoices | Export to Excel',
+    sIncome: 'Total Income', sExpense: 'Total Expense', sBalance: 'Balance', sCount: 'Entries',
+    formTitle: 'Add New Entry',
+    lblDate: 'Date', lblType: 'Type', lblCat: 'Category', lblName: 'Item Name *', lblAmount: 'Amount (Kip) *', lblParty: 'Sender / Receiver', lblDesc: 'Description',
+    optIncome: 'Income', optExpense: 'Expense',
+    btnAddInc: 'Add Income', btnAddExp: 'Add Expense', btnClear: 'Clear Form',
+    summaryTitle: 'Summary', sumInc: 'Income', sumExp: 'Expense', sumBal: 'Balance',
+    btnPrint: 'Print Summary',
+    tblTitle: 'All Entries', fltAll: 'All Types', fltInc: 'Income', fltExp: 'Expense',
+    btnExport: 'Export Excel',
+    thNo: '#', thBill: 'Bill No.', thDate: 'Date', thType: 'Type', thCat: 'Category', thName: 'Item', thParty: 'Party', thDesc: 'Description', thAmount: 'Amount (₭)', thAct: '',
+    badgeInc: 'Income', badgeExp: 'Expense',
+    totalRow: 'Filtered Total',
+    empty: 'No entries yet — please add a new entry',
+    emptyFilter: 'No entries found for the selected period',
+    confirmDel: 'Are you sure you want to delete this entry?',
+    alertForm: 'Please fill in: date, item name and amount',
+    alertEmpty: 'No data to export',
+    toastAdded: '✅ Entry added successfully',
+    btnDel: 'Del',
+    cats: ['Goods','Services','Salary','Electricity','Water','Rent','Raw Material','Equipment','Transport','Marketing','Other'],
+    summaryPeriod: 'Period:',
+  }
+};
+
+let lang = 'lo';
+let entries = JSON.parse(localStorage.getItem('anong_acc_v3') || '[]');
+let billCounter = parseInt(localStorage.getItem('anong_bill_v3') || '1');
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('f-date').value = today;
+document.getElementById('filter-month').value = today.slice(0,7);
+
+function save() {
+  try {
+    localStorage.setItem('anong_acc_v3', JSON.stringify(entries));
+    localStorage.setItem('anong_bill_v3', String(billCounter));
+  } catch(e) {}
+}
+
+function billNum() {
+  const n = 'BIL-' + String(billCounter).padStart(5,'0');
+  billCounter++;
+  return n;
+}
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    if (b.textContent.trim() === (l === 'lo' ? 'ລາວ' : l === 'zh' ? '中文' : 'EN')) b.classList.add('active');
+  });
+  applyLang();
+  renderTable();
+}
+
+function applyLang() {
+  const t = T[lang];
+  document.getElementById('h-title').textContent = t.htitle;
+  document.getElementById('h-sub').textContent = t.hsub;
+  document.getElementById('s-income-lbl').textContent = t.sIncome;
+  document.getElementById('s-expense-lbl').textContent = t.sExpense;
+  document.getElementById('s-balance-lbl').textContent = t.sBalance;
+  document.getElementById('s-count-lbl').textContent = t.sCount;
+  document.getElementById('form-title').textContent = t.formTitle;
+  document.getElementById('lbl-date').textContent = t.lblDate;
+  document.getElementById('lbl-type').textContent = t.lblType;
+  document.getElementById('lbl-cat').textContent = t.lblCat;
+  document.getElementById('lbl-name').textContent = t.lblName;
+  document.getElementById('lbl-amount').textContent = t.lblAmount;
+  document.getElementById('lbl-party').textContent = t.lblParty;
+  document.getElementById('lbl-desc').textContent = t.lblDesc;
+  document.getElementById('opt-income').textContent = t.optIncome;
+  document.getElementById('opt-expense').textContent = t.optExpense;
+  document.getElementById('btn-inc-txt').textContent = t.btnAddInc;
+  document.getElementById('btn-exp-txt').textContent = t.btnAddExp;
+  document.getElementById('btn-clear-txt').textContent = t.btnClear;
+  document.getElementById('summary-title').textContent = t.summaryTitle;
+  document.getElementById('sum-inc-lbl').textContent = t.sumInc;
+  document.getElementById('sum-exp-lbl').textContent = t.sumExp;
+  document.getElementById('sum-bal-lbl').textContent = t.sumBal;
+  document.getElementById('btn-print-txt').textContent = t.btnPrint;
+  document.getElementById('tbl-title').textContent = t.tblTitle;
+  document.getElementById('flt-all').textContent = t.fltAll;
+  document.getElementById('flt-inc').textContent = t.fltInc;
+  document.getElementById('flt-exp').textContent = t.fltExp;
+  document.getElementById('btn-export-txt').textContent = t.btnExport;
+  // cats
+  const catSel = document.getElementById('f-cat');
+  const curVal = catSel.value;
+  catSel.innerHTML = t.cats.map(c => `<option>${c}</option>`).join('');
+  // Update filter placeholders
+  document.getElementById('filter-search').placeholder = lang === 'lo' ? 'ຄົ້ນຫາ...' : lang === 'zh' ? '搜索...' : 'Search...';
+  // summary date range
+  const fm = document.getElementById('filter-month').value;
+  document.getElementById('summary-date-range').textContent = t.summaryPeriod + ' ' + (fm || '-');
+}
+
+function addEntry(type) {
+  const t = T[lang];
+  const date   = document.getElementById('f-date').value;
+  const name   = document.getElementById('f-name').value.trim();
+  const amount = parseFloat(document.getElementById('f-amount').value);
+  const cat    = document.getElementById('f-cat').value;
+  const party  = document.getElementById('f-party').value.trim();
+  const desc   = document.getElementById('f-desc').value.trim();
+  if (!date || !name || !amount || amount <= 0) { alert(t.alertForm); return; }
+  entries.unshift({ id: Date.now(), bill: billNum(), date, type, name, cat, party, desc, amount });
+  save();
+  updateStats();
+  renderTable();
+  clearForm();
+  showToast(t.toastAdded);
+}
+
+function deleteEntry(id) {
+  const t = T[lang];
+  if (!confirm(t.confirmDel)) return;
+  entries = entries.filter(e => e.id !== id);
+  save();
+  updateStats();
+  renderTable();
+}
+
+function clearForm() {
+  ['f-name','f-amount','f-party','f-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-date').value = today;
+  document.getElementById('f-type').value = 'income';
+}
+
+function fmt(n) { return Number(n).toLocaleString(); }
+
+function updateStats() {
+  const inc = entries.filter(e => e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const exp = entries.filter(e => e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  const bal = inc - exp;
+  document.getElementById('total-income').textContent = fmt(inc) + ' ₭';
+  document.getElementById('total-expense').textContent = fmt(exp) + ' ₭';
+  const el = document.getElementById('balance');
+  el.textContent = fmt(bal) + ' ₭';
+  el.className = 'value ' + (bal >= 0 ? 'bal-pos' : 'bal-neg');
+  document.getElementById('total-count').textContent = entries.length;
+  // summary section
+  const fData = getFiltered();
+  const fInc = fData.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const fExp = fData.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  const fBal = fInc - fExp;
+  document.getElementById('sum-income').textContent = fmt(fInc) + ' ₭';
+  document.getElementById('sum-expense').textContent = fmt(fExp) + ' ₭';
+  const sb = document.getElementById('sum-balance');
+  sb.textContent = fmt(fBal) + ' ₭';
+  sb.className = 's-value ' + (fBal >= 0 ? 'bal-pos' : 'bal-neg');
+  // update date range label
+  const fm = document.getElementById('filter-month').value;
+  document.getElementById('summary-date-range').textContent = T[lang].summaryPeriod + ' ' + (fm || '-');
+}
+
+function getFiltered() {
+  const ft = document.getElementById('filter-type').value;
+  const fm = document.getElementById('filter-month').value;
+  const fs = document.getElementById('filter-search').value.toLowerCase();
+  return entries.filter(e => {
+    if (ft !== 'all' && e.type !== ft) return false;
+    if (fm && !e.date.startsWith(fm)) return false;
+    if (fs && !e.name.toLowerCase().includes(fs) && !(e.party||'').toLowerCase().includes(fs) && !e.bill.toLowerCase().includes(fs)) return false;
+    return true;
+  });
+}
+
+function renderTable() {
+  updateStats();
+  const t = T[lang];
+  const data = getFiltered();
+  const wrap = document.getElementById('table-wrap');
+  if (!data.length) {
+    wrap.innerHTML = `<div class="empty"><span class="empty-icon">🗂️</span>${entries.length ? t.emptyFilter : t.empty}</div>`;
+    return;
+  }
+  let html = `<table><thead><tr>
+    <th>${t.thNo}</th><th>${t.thBill}</th><th>${t.thDate}</th><th>${t.thType}</th><th>${t.thCat}</th>
+    <th>${t.thName}</th><th>${t.thParty}</th><th>${t.thDesc}</th>
+    <th style="text-align:right">${t.thAmount}</th><th class="no-print"></th>
+  </tr></thead><tbody>`;
+  data.forEach((e,i) => {
+    const badge = e.type==='income'
+      ? `<span class="badge badge-inc">▲ ${t.badgeInc}</span>`
+      : `<span class="badge badge-exp">▼ ${t.badgeExp}</span>`;
+    const cls  = e.type==='income' ? 'amount-inc' : 'amount-exp';
+    const sign = e.type==='income' ? '+' : '-';
+    html += `<tr>
+      <td style="color:var(--text3);font-size:12px">${i+1}</td>
+      <td class="bill-num">${e.bill}</td>
+      <td style="color:var(--text2);white-space:nowrap">${e.date}</td>
+      <td>${badge}</td>
+      <td style="color:var(--text2)">${e.cat}</td>
+      <td style="font-weight:600">${e.name}</td>
+      <td style="color:var(--text2)">${e.party||'-'}</td>
+      <td style="color:var(--text3);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e.desc}">${e.desc||'-'}</td>
+      <td class="${cls}" style="text-align:right;white-space:nowrap">${sign}${fmt(e.amount)}</td>
+      <td class="no-print"><button class="btn-del" onclick="deleteEntry(${e.id})">${t.btnDel}</button></td>
+    </tr>`;
+  });
+  const fInc = data.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const fExp = data.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  html += `<tr class="totals-row">
+    <td colspan="8" style="text-align:right;color:var(--text2);font-size:11px;letter-spacing:0.3px">${t.totalRow}</td>
+    <td style="text-align:right">
+      <span class="amount-inc">+${fmt(fInc)}</span>&nbsp;<span style="color:var(--text3)">|</span>&nbsp;<span class="amount-exp">-${fmt(fExp)}</span>
+    </td>
+    <td class="no-print"></td>
+  </tr>`;
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+function exportExcel() {
+  const t = T[lang];
+  const data = getFiltered();
+  if (!data.length) { alert(t.alertEmpty); return; }
+  const inc = data.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const exp = data.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  const rows = [
+    ['Anong VLS — ' + t.htitle],
+    [t.summaryPeriod, document.getElementById('filter-month').value || '-'],
+    [],
+    [t.thNo, t.thBill, t.thDate, t.thType, t.thCat, t.thName, t.thParty, t.thDesc, t.thAmount],
+    ...data.map((e,i) => [
+      i+1, e.bill, e.date,
+      e.type==='income' ? t.badgeInc : t.badgeExp,
+      e.cat, e.name, e.party||'', e.desc||'',
+      (e.type==='income' ? 1 : -1) * e.amount
+    ]),
+    [],
+    ['','','','','','','',t.sumInc, inc],
+    ['','','','','','','',t.sumExp, exp],
+    ['','','','','','','',t.sumBal, inc - exp],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:5},{wch:14},{wch:12},{wch:10},{wch:14},{wch:24},{wch:18},{wch:28},{wch:18}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, t.tblTitle);
+  XLSX.writeFile(wb, 'AnongVLS_' + new Date().toISOString().slice(0,10) + '.xlsx');
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// init
+applyLang();
+updateStats();
+renderTable();
+</script>
+</body>
+</html>
